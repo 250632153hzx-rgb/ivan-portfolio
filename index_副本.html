@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ivan Design – Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ========== 1. GLOBAL ========== */
+  body {
+    margin: 0; padding: 0;
+    background: #0a0a0a; color: #ffffff;
+    font-family: "IBM Plex Mono", monospace;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ========== 2. HEADER ========== */
+  header {
+    padding: 30px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: fixed; top: 0; width: calc(100% - 80px);
+    z-index: 100;
+  }
+  .logo-box img { width: 45px; opacity: 0.8; }
+  .header-right { display: flex; gap: 25px; font-size: 0.75rem; letter-spacing: 2px; }
+  .contact-btn, .lang-switch { cursor: pointer; opacity: 0.5; transition: 0.3s; }
+  .contact-btn:hover, .lang-switch span:hover { opacity: 1; }
+  .lang-active { opacity: 1 !important; font-weight: 600; }
+
+  /* ========== 3. HERO ========== */
+  .hero {
+    height: 60vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 8% 80px;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    font-weight: 600; margin: 0; line-height: 0.85; letter-spacing: -3px;
+  }
+  .hero p {
+    max-width: 450px; font-size: 0.85rem; line-height: 1.7;
+    color: #777; margin-top: 30px;
+  }
+
+  /* ========== 4. PROJECT GRID (Lindborg Style) ========== */
+  .projects-wrapper {
+    width: 85%; max-width: 1600px;
+    margin: 0 auto 150px;
+  }
+
+  /* 使用 12 列栅格实现高度自定义的交错布局 */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: 40px;
+    row-gap: 120px;
+    align-items: start;
+  }
+
+  .card { position: relative; width: 100%; }
+  
+  /* 比例控制 */
+  .media-container {
+    width: 100%; overflow: hidden; background: #111;
+    line-height: 0;
+  }
+  .media-container img, .media-container video {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card:hover img, .card:hover video { transform: scale(1.05); }
+
+  /* 定义不同比例 */
+  .landscape { aspect-ratio: 16 / 9; }
+  .square { aspect-ratio: 1 / 1; }
+  .portrait { aspect-ratio: 4 / 5; }
+
+  /* 文字信息 */
+  .card-info {
+    margin-top: 15px; display: flex; 
+    justify-content: space-between; font-size: 0.7rem;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .card-category { color: #444; }
+
+  /* --- 项目定位布局 (这是实现交错排列的关键) --- */
+  .item-1 { grid-column: 1 / 8; } /* 大宽屏 */
+  .item-2 { grid-column: 9 / 13; margin-top: 100px; } /* 小方块，靠右下移 */
+  .item-3 { grid-column: 2 / 6; } /* 左侧长方形 */
+  .item-4 { grid-column: 7 / 12; margin-top: -50px; } /* 右侧方块，上移 */
+  .item-5 { grid-column: 1 / 5; }
+  .item-6 { grid-column: 6 / 13; } /* 大图 */
+  .item-7 { grid-column: 2 / 7; }
+  .item-8 { grid-column: 8 / 12; margin-top: 80px; }
+  .item-9 { grid-column: 4 / 10; } /* 居中大图 */
+
+  /* ========== 5. PRINT & MOBILE ========== */
+  @media print {
+    body { background: #000 !important; }
+    .grid { display: block; }
+    .card { margin-bottom: 50px; page-break-inside: avoid; }
+    header, .contact-btn { display: none !important; }
+  }
+
+  @media (max-width: 768px) {
+    .grid { display: flex; flex-direction: column; gap: 60px; }
+    .hero { padding: 0 20px 40px; }
+    .projects-wrapper { width: 90%; }
+    .item-1, .item-2, .item-3, .item-4, .item-5, .item-6, .item-7, .item-8, .item-9 {
+      margin-top: 0 !important;
+    }
+  }
+
+  /* Drawer 样式保持一致 */
+  #contact-drawer {
+    position: fixed; top: 0; right: 0; width: 280px; height: 100vh;
+    background: #0f0f0f; border-left: 1px solid #1a1a1a;
+    padding: 60px 30px; transform: translateX(100%); transition: 0.5s; z-index: 1000;
+  }
+  #contact-drawer.active { transform: translateX(0); }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo-box"><img src="images/logo.png" alt="Ivan Logo" /></div>
+  <div class="header-right">
+    <div class="contact-btn" onclick="toggleDrawer()">CONTACT</div>
+    <div class="lang-switch">
+      <span onclick="setLang('en')" id="btn-en">EN</span> / <span onclick="setLang('zh')" id="btn-zh">ZH</span>
+    </div>
+  </div>
+</header>
+
+<div id="contact-drawer">
+  <div style="font-size: 0.65rem; color: #444; margin-bottom: 30px; letter-spacing: 2px;">GET IN TOUCH</div>
+  <div style="margin-bottom: 20px; font-size: 0.8rem;"><a href="mailto:250632153hzx@gmail.com">EMAIL</a></div>
+  <div style="margin-bottom: 20px; font-size: 0.8rem;"><a href="https://instagram.com/zixuang_wong" target="_blank">INSTAGRAM</a></div>
+  <div style="font-size: 0.8rem; color:#888;">WECHAT: Orange_HZX</div>
+</div>
+
+<section class="hero">
+  <h1>IVAN<br>DESIGN</h1>
+  <p id="hero-text">
+    3D Rendering Artist focusing on product visualization, spatial storytelling and motion design.
+  </p>
+</section>
+
+<div class="projects-wrapper">
+  <div class="grid">
+
+    <a href="project1.html" class="card item-1">
+      <div class="media-container landscape">
+        <video autoplay loop muted playsinline><source src="images/Kodak_animation.mp4" type="video/mp4"></video>
+      </div>
+      <div class="card-info"><span>Kodak Chacharm</span><span class="card-category">Motion</span></div>
+    </a>
+
+    <a href="project9.html" class="card item-2">
+      <div class="media-container square">
+        <img src="images09/P9_3.png" alt="Torras" />
+      </div>
+      <div class="card-info"><span>Torras Cyber</span><span class="card-category">Concept</span></div>
+    </a>
+
+    <a href="project2.html" class="card item-3">
+      <div class="media-container portrait">
+        <img src="images02/P2_banner.png" alt="Xbox" />
+      </div>
+      <div class="card-info"><span>Xbox Elite 3</span><span class="card-category">Visualization</span></div>
+    </a>
+
+    <a href="project3.html" class="card item-4">
+      <div class="media-container square">
+        <img src="images03/P3_banner.png" alt="Tail 2" />
+      </div>
+      <div class="card-info"><span>Obsbot Tail 2</span><span class="card-category">Commercial</span></div>
+    </a>
+
+    <a href="project4.html" class="card item-5">
+      <div class="media-container portrait">
+        <img src="images04/P4_banner.png" alt="Tail Air" />
+      </div>
+      <div class="card-info"><span>Tail Air</span><span class="card-category">Product</span></div>
+    </a>
+
+    <a href="project5.html" class="card item-6">
+      <div class="media-container landscape">
+        <video autoplay loop muted playsinline><source src="images05/Tiny2_animation01.mp4" type="video/mp4"></video>
+      </div>
+      <div class="card-info"><span>Tiny Series</span><span class="card-category">Motion</span></div>
+    </a>
+
+    <a href="project6.html" class="card item-7">
+      <div class="media-container square">
+        <img src="images06/P6_banner.png" alt="Meet" />
+      </div>
+      <div class="card-info"><span>Meet Series</span><span class="card-category">Design</span></div>
+    </a>
+
+    <a href="project7.html" class="card item-8">
+      <div class="media-container portrait">
+        <img src="images07/P7_banner.png" alt="Talent" />
+      </div>
+      <div class="card-info"><span>Obsbot Talent</span><span class="card-category">Commercial</span></div>
+    </a>
+
+    <a href="project8.html" class="card item-9">
+      <div class="media-container landscape">
+        <img src="images08_car/P8_banner.png" alt="Car" />
+      </div>
+      <div class="card-info"><span>Triumph Stag 1970</span><span class="card-category">Personal</span></div>
+    </a>
+
+  </div>
+</div>
+
+<script>
+function toggleDrawer() { document.getElementById("contact-drawer").classList.toggle("active"); }
+const heroText = document.getElementById("hero-text");
+const btnEN = document.getElementById("btn-en");
+const btnZH = document.getElementById("btn-zh");
+
+const textEN = `3D Rendering Artist focusing on product visualization, spatial storytelling and motion design.`;
+const textZH = `专注于产品视觉表现、空间叙事与动态设计的 3D 渲染艺术家。`;
+
+function setLang(lang) {
+  if (lang === "en") {
+    heroText.innerHTML = textEN;
+    btnEN.classList.add("lang-active");
+    btnZH.classList.remove("lang-active");
+  } else {
+    heroText.innerHTML = textZH;
+    btnZH.classList.add("lang-active");
+    btnEN.classList.remove("lang-active");
+  }
+}
+setLang("en");
+</script>
+
+</body>
+</html>
