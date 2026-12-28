@@ -5,10 +5,102 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Ivan Design – Portfolio</title>
 
+<!-- Set the loading state before the first paint; no JavaScript means no overlay. -->
+<script>
+  document.documentElement.classList.add("portfolio-loading");
+  // Last resort: a missing or broken loader must never lock the homepage.
+  window.setTimeout(() => {
+    if (!window.__portfolioLoaderStarted &&
+        document.documentElement.classList.contains("portfolio-loading")) {
+      document.documentElement.classList.remove("portfolio-loading");
+      document.getElementById("portfolio-loader")?.remove();
+    }
+  }, 20000);
+</script>
+
 <!-- Elegant Mono 字体 -->
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
+  /* ========== SKATEBOARD PAGE LOADER ========== */
+  html.portfolio-loading,
+  html.portfolio-loading body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  #portfolio-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #0e0e0e;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.36s ease, visibility 0s linear 0.36s;
+  }
+
+  html.portfolio-loading #portfolio-loader {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+  }
+
+  .portfolio-loader-stage {
+    width: min(86vw, 510px);
+    aspect-ratio: 510 / 190;
+    max-height: 72vh;
+  }
+
+  .portfolio-loader-stage iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  /* Enable mouse, touch and keyboard input only while the overlay is active. */
+  html.portfolio-loading .portfolio-loader-stage iframe {
+    pointer-events: auto;
+  }
+
+  .portfolio-loader-label {
+    margin-top: -6px;
+    color: #bdbdbd;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  html.portfolio-loading #portfolio-site {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Let the portfolio's existing entry animations begin on landing. */
+  html.portfolio-loading .hero h1,
+  html.portfolio-loading .hero p,
+  html.portfolio-loading .hero-divider,
+  html.portfolio-loading .card {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #portfolio-loader {
+      transition-duration: 0.01s, 0s;
+      transition-delay: 0s, 0.01s;
+    }
+  }
+
   /* ========== GLOBAL ========== */
   body {
     margin: 0;
@@ -288,6 +380,150 @@
 
 <body>
 
+<!-- Full-screen loader: index.html and skate-loader.html stay in the same folder. -->
+<div id="portfolio-loader" role="region" aria-label="Loading portfolio">
+  <div class="portfolio-loader-stage">
+    <iframe
+      id="portfolio-loader-frame"
+      src="./skate-loader.html"
+      title="Skateboard loading animation: hold to charge, release to flip"
+      tabindex="0"
+      loading="eager"
+    ></iframe>
+  </div>
+  <div class="portfolio-loader-label" role="status">loading...</div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const loader = document.getElementById("portfolio-loader");
+  const frame = document.getElementById("portfolio-loader-frame");
+  const root = document.documentElement;
+  const startedAt = performance.now();
+  const minimumDisplay = 1000;
+  const trustedOrigin = location.protocol === "file:" ? "null" : location.origin;
+  const targetOrigin = trustedOrigin === "null" ? "*" : trustedOrigin;
+  let pageLoaded = false;
+  let frameReady = false;
+  let frameState = "idle";
+  let autoRequested = false;
+  let revealed = false;
+  let minimumTimer, readyTimer, flipTimer, watchdog;
+
+  function send(type) {
+    try {
+      frame.contentWindow?.postMessage({ type }, targetOrigin);
+    } catch {
+      // A blocked or missing iframe is handled by the fail-safe below.
+    }
+  }
+
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    [minimumTimer, readyTimer, flipTimer, watchdog].forEach(clearTimeout);
+    window.removeEventListener("message", receive);
+    window.removeEventListener("load", onPageLoad);
+    root.classList.remove("portfolio-loading");
+    // Removing the frame also stops the canvas loop and smoke rendering.
+    window.setTimeout(() => loader.remove(), 400);
+  }
+
+  function clearFlipTimer() {
+    clearTimeout(flipTimer);
+    flipTimer = undefined;
+  }
+
+  function waitForLanding() {
+    // If an animation is suspended or its event is lost, still reveal the page.
+    if (flipTimer === undefined) flipTimer = window.setTimeout(reveal, 3000);
+  }
+
+  function maybeFlip() {
+    if (revealed || !pageLoaded || !frameReady) return;
+    if (frameState === "holding") {
+      // Do not interrupt an intentional long press, even when loading is done.
+      autoRequested = false;
+      clearTimeout(minimumTimer);
+      clearFlipTimer();
+      return;
+    }
+    if (frameState === "flipping") {
+      // A manual flip can also be the last flip before revealing the page.
+      waitForLanding();
+      return;
+    }
+    if (autoRequested) return;
+    const remaining = minimumDisplay - (performance.now() - startedAt);
+    if (remaining > 0) {
+      clearTimeout(minimumTimer);
+      minimumTimer = window.setTimeout(maybeFlip, remaining);
+      return;
+    }
+    autoRequested = true;
+    send("ivan-skate:flip");
+    waitForLanding();
+  }
+
+  function receive(event) {
+    if (event.source !== frame.contentWindow || event.origin !== trustedOrigin) return;
+    const data = event.data;
+    if (data?.type === "ivan-skate:ready" || data?.type === "ivan-skate:state") {
+      frameReady = true;
+      clearTimeout(readyTimer);
+      const next = data.state;
+      if (next === "idle" || next === "holding" || next === "flipping") {
+        if (next === "holding" || (next === "idle" && frameState !== "idle")) {
+          autoRequested = false;
+          clearFlipTimer();
+        } else if (next === "flipping") {
+          autoRequested = false;
+        }
+        frameState = next;
+      }
+      maybeFlip();
+    } else if (data?.type === "ivan-skate:landed") {
+      if (pageLoaded) {
+        reveal();
+      } else {
+        // A playful flip during loading does not expose an unfinished page.
+        frameState = "idle";
+        autoRequested = false;
+        clearFlipTimer();
+      }
+    }
+  }
+
+  function onPageLoad() {
+    pageLoaded = true;
+    if (!frameReady) {
+      send("ivan-skate:status");
+      readyTimer = window.setTimeout(reveal, 2000);
+    }
+    maybeFlip();
+  }
+
+  window.addEventListener("message", receive);
+  frame.addEventListener("load", () => send("ivan-skate:status"));
+  // Also works if the iframe or homepage is already cached.
+  send("ivan-skate:status");
+  if (document.readyState === "complete") onPageLoad();
+  else window.addEventListener("load", onPageLoad, { once: true });
+
+  // Slow or failed media should never keep the visitor trapped on the loader.
+  watchdog = window.setTimeout(() => {
+    pageLoaded = true;
+    if (frameReady) maybeFlip();
+    else reveal();
+  }, 15000);
+  window.__portfolioLoaderStarted = true;
+})();
+</script>
+
+<div id="portfolio-site">
+
 <!-- CONTACT DRAWER -->
 <div id="contact-drawer">
   <div class="contact-title">CONTACT</div>
@@ -448,6 +684,7 @@
 
   </div>
 </div>
+</div><!-- /portfolio-site -->
 
 <script>
 /* Toggle contact drawer */
