@@ -7,15 +7,25 @@
 
 <!-- Set the loading state before the first paint; no JavaScript means no overlay. -->
 <script>
-  document.documentElement.classList.add("portfolio-loading");
-  // Last resort: a missing or broken loader must never lock the homepage.
-  window.setTimeout(() => {
-    if (!window.__portfolioLoaderStarted &&
-        document.documentElement.classList.contains("portfolio-loading")) {
-      document.documentElement.classList.remove("portfolio-loading");
-      document.getElementById("portfolio-loader")?.remove();
+  (() => {
+    const sessionKey = "ivan-design:rainbow-intro-seen";
+    try {
+      // A fresh browsing session gets the intro; subsequent home visits skip it.
+      if (window.sessionStorage.getItem(sessionKey) === "1") return;
+    } catch {
+      // If storage is unavailable, fall back to the normal loading animation.
     }
-  }, 20000);
+    document.documentElement.classList.add("portfolio-loading");
+    // Last resort: a missing or broken loader must never lock the homepage.
+    window.setTimeout(() => {
+      if (!window.__portfolioLoaderStarted &&
+          document.documentElement.classList.contains("portfolio-loading")) {
+        try { window.sessionStorage.setItem(sessionKey, "1"); } catch {}
+        document.documentElement.classList.remove("portfolio-loading");
+        document.getElementById("portfolio-loader")?.remove();
+      }
+    }, 20000);
+  })();
 </script>
 
 <!-- Elegant Mono 字体 -->
@@ -380,13 +390,13 @@
 
 <body>
 
-<!-- Full-screen loader: index.html and skate-loader.html stay in the same folder. -->
+<!-- Full-screen loader: index.html and rainbow.html stay in the same folder. -->
 <div id="portfolio-loader" role="region" aria-label="Loading portfolio">
   <div class="portfolio-loader-stage">
     <iframe
       id="portfolio-loader-frame"
-      src="./skate-loader.html"
-      title="Skateboard loading animation: hold to charge, release to flip"
+      data-src="./rainbow.html"
+      title="Rainbow skateboard loading animation: hold to charge, release to flip"
       tabindex="0"
       loading="eager"
     ></iframe>
@@ -401,6 +411,12 @@
   const loader = document.getElementById("portfolio-loader");
   const frame = document.getElementById("portfolio-loader-frame");
   const root = document.documentElement;
+  if (!root.classList.contains("portfolio-loading")) {
+    // No iframe navigation, canvas rendering or loading delay on return visits.
+    loader.remove();
+    return;
+  }
+  const sessionKey = "ivan-design:rainbow-intro-seen";
   const startedAt = performance.now();
   const minimumDisplay = 1000;
   const trustedOrigin = location.protocol === "file:" ? "null" : location.origin;
@@ -426,6 +442,8 @@
     [minimumTimer, readyTimer, flipTimer, watchdog].forEach(clearTimeout);
     window.removeEventListener("message", receive);
     window.removeEventListener("load", onPageLoad);
+    // Record completion before revealing the homepage (not on initial entry).
+    try { window.sessionStorage.setItem(sessionKey, "1"); } catch {}
     root.classList.remove("portfolio-loading");
     // Removing the frame also stops the canvas loop and smoke rendering.
     window.setTimeout(() => loader.remove(), 400);
@@ -507,6 +525,8 @@
 
   window.addEventListener("message", receive);
   frame.addEventListener("load", () => send("ivan-skate:status"));
+  // Only fetch the animation on the first home visit in this tab session.
+  frame.src = frame.dataset.src;
   // Also works if the iframe or homepage is already cached.
   send("ivan-skate:status");
   if (document.readyState === "complete") onPageLoad();
