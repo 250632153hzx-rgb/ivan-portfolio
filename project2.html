@@ -152,6 +152,8 @@
 }
 
 </style>
+<link rel="stylesheet" href="gallery.css">
+<noscript><style>.fade {opacity:1;transform:none}</style></noscript>
 </head>
 
 <body>
@@ -175,79 +177,34 @@
 <div class="images-wrapper">
 
   <!-- 上下错层 -->
-  <img class="fade stagger-left" src="images02/P2_1.png" alt="Xbox image 1" />
-  <img class="fade stagger-right" src="images02/P2_5.png" alt="Xbox image 2" />
-  <img class="fade stagger-left" src="images02/P2_6.png" alt="Xbox image 3" />
+  <img style="aspect-ratio:auto 3000/2000" decoding="async" class="fade stagger-left" src="images02/P2_1.png" alt="Xbox image 1" />
+  <img style="aspect-ratio:auto 2775/1500" decoding="async" loading="lazy" class="fade stagger-right" src="images02/P2_5.png" alt="Xbox image 2" />
+  <img style="aspect-ratio:auto 1920/1080" decoding="async" loading="lazy" class="fade stagger-left" src="images02/P2_6.png" alt="Xbox image 3" />
 
   <!-- 两张方图并排 -->
   <div class="row fade">
-    <img src="images02/P2_9_1.png" alt="Xbox detail 1" />
-    <img src="images02/P2_9_2.png" alt="Xbox detail 2" />
+    <img style="aspect-ratio:auto 1500/1500" decoding="async" loading="lazy" src="images02/P2_9_1.png" alt="Xbox detail 1" />
+    <img style="aspect-ratio:auto 1500/1500" decoding="async" loading="lazy" src="images02/P2_9_2.png" alt="Xbox detail 2" />
   </div>
 
-  <img class="fade stagger-left" src="images02/P2_8.png" alt="Xbox image 4" />
+  <img style="aspect-ratio:auto 1920/1080" decoding="async" loading="lazy" class="fade stagger-left" src="images02/P2_8.png" alt="Xbox image 4" />
 
   <!-- 下半段继续错层 -->
-  <img class="fade stagger-right" src="images02/P2_10.png" alt="Xbox image 5" />
-  <img class="fade stagger-left" src="images02/P2_3.png" alt="Xbox image 6" />
-  <img class="fade stagger-right" src="images02/P2_4.png" alt="Xbox image 7" />
+  <img style="aspect-ratio:auto 2000/800" decoding="async" loading="lazy" class="fade stagger-right" src="images02/P2_10.png" alt="Xbox image 5" />
+  <img style="aspect-ratio:auto 2376/1844" decoding="async" loading="lazy" class="fade stagger-left" src="images02/P2_3.png" alt="Xbox image 6" />
+  <img style="aspect-ratio:auto 2000/1300" decoding="async" loading="lazy" class="fade stagger-right" src="images02/P2_4.png" alt="Xbox image 7" />
 
 </div>
 
 <div class="the-end fade">— The End —</div>
 
 <!-- Lightbox -->
-<div id="lightbox">
-  <span class="lightbox-arrow left">&#10094;</span>
-  <img src="">
-  <span class="lightbox-arrow right">&#10095;</span>
-</div>
-
-<script>
-/* 滚动进度条 */
-window.addEventListener('scroll', () => {
-  const scrollTop = window.scrollY;
-  const docHeight = document.body.scrollHeight - window.innerHeight;
-  const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-  document.getElementById('progress-bar').style.width = progress + "%";
-});
-
-/* Fade-in */
-const fades = document.querySelectorAll('.fade');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) entry.target.classList.add('visible');
-  });
-}, { threshold: 0.15 });
-fades.forEach(el => observer.observe(el));
-
-/* Lightbox */
-const imgs = [...document.querySelectorAll('.images-wrapper img, .row img')];
-const lightbox = document.getElementById('lightbox');
-const lightboxImg = lightbox.querySelector('img');
-let currentIndex = 0;
-
-imgs.forEach((img, index) => {
-  img.addEventListener('click', () => {
-    currentIndex = index;
-    lightbox.classList.add('active');
-    lightboxImg.src = img.src;
-  });
-});
-
-document.querySelector('.lightbox-arrow.left').addEventListener('click', () => {
-  currentIndex = (currentIndex - 1 + imgs.length) % imgs.length;
-  lightboxImg.src = imgs[currentIndex].src;
-});
-document.querySelector('.lightbox-arrow.right').addEventListener('click', () => {
-  currentIndex = (currentIndex + 1) % imgs.length;
-  lightboxImg.src = imgs[currentIndex].src;
-});
-
-lightbox.addEventListener('click', (e) => {
-  if (e.target === lightbox) lightbox.classList.remove('active');
-});
-</script>
-
+<dialog id="lightbox">
+  <button class="close" aria-label="Close image">×</button>
+  <button class="lightbox-arrow left" aria-label="Previous image">❮</button>
+  <img alt="">
+  <button class="lightbox-arrow right" aria-label="Next image">❯</button>
+</dialog>
+<script src="gallery.js"></script>
 </body>
 </html>

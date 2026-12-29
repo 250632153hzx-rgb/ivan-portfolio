@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TORRAS COOLiFY – Ivan Design</title>
+<title>TORRAS Ostand Q3 Air Pro – Ivan Design</title>
 
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 
@@ -122,6 +122,8 @@ body{
 .lightbox-arrow.right{right:30px;}
 </style>
 
+<link rel="stylesheet" href="gallery.css">
+<noscript><style>.fade {opacity:1;transform:none}</style></noscript>
 </head>
 
 <body>
@@ -139,17 +141,17 @@ body{
 
 <div class="images-wrapper">
 
-  <img class="fade" src="images10/p10_01.jpg" />
+  <img alt="TORRAS Ostand Q3 Air Pro – 1" style="aspect-ratio:auto 3840/2160" decoding="async" class="fade" src="images10/p10_01.jpg" />
 
   <video class="project-video fade" autoplay loop muted playsinline controls>
     <source src="images10/animation01.mp4" type="video/mp4">
   </video>
 
-  <img class="fade" src="images10/p10_02.png" />
+  <img alt="TORRAS Ostand Q3 Air Pro – 2" style="aspect-ratio:auto 3378/1738" decoding="async" loading="lazy" class="fade" src="images10/p10_02.png" />
 
-  <img class="fade" src="images10/p10_03.png" />
+  <img alt="TORRAS Ostand Q3 Air Pro – 3" style="aspect-ratio:auto 3375/1739" decoding="async" loading="lazy" class="fade" src="images10/p10_03.png" />
 
-  <img class="fade" src="images10/p10_04.jpg" />
+  <img alt="TORRAS Ostand Q3 Air Pro – 4" style="aspect-ratio:auto 3840/2160" decoding="async" loading="lazy" class="fade" src="images10/p10_04.jpg" />
 
       <video class="project-video fade" autoplay loop muted playsinline controls>
     <source src="images10/animation02.mp4" type="video/mp4">
@@ -158,13 +160,13 @@ body{
   <!-- ⭐ 并排两张 -->
 
   <div class="row-two fade">
-    <img src="images10/p10_05.jpg" />
-    <img src="images10/p10_06.jpg" />
+    <img alt="TORRAS Ostand Q3 Air Pro – 5" style="aspect-ratio:auto 4000/4000" decoding="async" loading="lazy" src="images10/p10_05.jpg" />
+    <img alt="TORRAS Ostand Q3 Air Pro – 6" style="aspect-ratio:auto 4000/4000" decoding="async" loading="lazy" src="images10/p10_06.jpg" />
   </div>
 
     <div class="row-two fade">
-    <img src="images10/p10_07.jpg" />
-    <img src="images10/p10_08.jpg" />
+    <img alt="TORRAS Ostand Q3 Air Pro – 7" style="aspect-ratio:auto 2000/2000" decoding="async" loading="lazy" src="images10/p10_07.jpg" />
+    <img alt="TORRAS Ostand Q3 Air Pro – 8" style="aspect-ratio:auto 3000/3000" decoding="async" loading="lazy" src="images10/p10_08.jpg" />
   </div>
 
 </div>
@@ -175,43 +177,12 @@ body{
 
 <!-- Lightbox -->
 
-<div id="lightbox">
-  <span class="lightbox-arrow left">&#10094;</span>
-  <img src="">
-  <span class="lightbox-arrow right">&#10095;</span>
-</div>
-
-<script>
-const fades=document.querySelectorAll('.fade');
-const obs=new IntersectionObserver(es=>{
-  es.forEach(e=>{
-    if(e.isIntersecting)e.target.classList.add('visible');
-  });
-},{threshold:.15});
-fades.forEach(f=>obs.observe(f));
-
-const imgs=[...document.querySelectorAll('.images-wrapper img')];
-const lb=document.getElementById('lightbox');
-const lbImg=lb.querySelector('img');
-let idx=0;
-
-imgs.forEach((img,i)=>img.onclick=()=>{
-  idx=i;lb.classList.add('active');lbImg.src=img.src;
-});
-
-document.querySelector('.lightbox-arrow.left').onclick=()=>{
-  idx=(idx-1+imgs.length)%imgs.length;
-  lbImg.src=imgs[idx].src;
-};
-document.querySelector('.lightbox-arrow.right').onclick=()=>{
-  idx=(idx+1)%imgs.length;
-  lbImg.src=imgs[idx].src;
-};
-
-lb.onclick=e=>{
-  if(e.target===lb)lb.classList.remove('active');
-};
-</script>
-
+<dialog id="lightbox">
+  <button class="close" aria-label="Close image">×</button>
+  <button class="lightbox-arrow left" aria-label="Previous image">❮</button>
+  <img alt="">
+  <button class="lightbox-arrow right" aria-label="Next image">❯</button>
+</dialog>
+<script src="gallery.js"></script>
 </body>
 </html>

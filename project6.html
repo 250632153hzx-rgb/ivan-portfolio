@@ -69,6 +69,8 @@ body{margin:0;padding:20px 0 60px;background:#0e0e0e;color:#fff;font-family:"IBM
 .lightbox-arrow.left{left:30px;}
 .lightbox-arrow.right{right:30px;}
 </style>
+<link rel="stylesheet" href="gallery.css">
+<noscript><style>.fade {opacity:1;transform:none}</style></noscript>
 </head>
 
 <body>
@@ -94,53 +96,39 @@ body{margin:0;padding:20px 0 60px;background:#0e0e0e;color:#fff;font-family:"IBM
     <source src="images06/P6_animation1.mp4">
   </video>
 
-  <img class="fade" src="images06/P6_01.png" />
+  <img alt="OBSBOT Meet Series – 1" style="aspect-ratio:auto 2928/1792" decoding="async" class="fade" src="images06/P6_01.png" />
 
   <video class="project-video fade" autoplay loop muted playsinline controls>
     <source src="images06/P6_animation2.mp4">
   </video>
 
-  <img class="fade" src="images06/P6_02.png" />
+  <img alt="OBSBOT Meet Series – 2" style="aspect-ratio:auto 3410/1824" decoding="async" loading="lazy" class="fade" src="images06/P6_02.png" />
 
   <video class="project-video fade" autoplay loop muted playsinline controls>
     <source src="images06/P6_animation3.mp4">
   </video>
 
   <div class="row fade">
-    <img src="images06/P6_04_1.png">
-    <img src="images06/P6_04_2.png">
+    <img alt="OBSBOT Meet Series – 3" style="aspect-ratio:auto 1920/1080" decoding="async" loading="lazy" src="images06/P6_04_1.png">
+    <img alt="OBSBOT Meet Series – 4" style="aspect-ratio:auto 1920/1080" decoding="async" loading="lazy" src="images06/P6_04_2.png">
   </div>
 
   <div class="row fade">
-    <img src="images06/P6_04_3.png">
-    <img src="images06/P6_04_4.png">
+    <img alt="OBSBOT Meet Series – 5" style="aspect-ratio:auto 1920/1080" decoding="async" loading="lazy" src="images06/P6_04_3.png">
+    <img alt="OBSBOT Meet Series – 6" style="aspect-ratio:auto 1920/1080" decoding="async" loading="lazy" src="images06/P6_04_4.png">
   </div>
 
-  <img class="fade" src="images06/P6_03.jpg" />
+  <img alt="OBSBOT Meet Series – 7" style="aspect-ratio:auto 1920/1080" decoding="async" loading="lazy" class="fade" src="images06/P6_03.jpg" />
 
 </div>
 
 <!-- Lightbox -->
-<div id="lightbox">
-  <span class="lightbox-arrow left">&#10094;</span>
-  <img src="">
-  <span class="lightbox-arrow right">&#10095;</span>
-</div>
-
-<script>
-const fades=document.querySelectorAll('.fade');
-const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');})},{threshold:.15});
-fades.forEach(f=>obs.observe(f));
-
-const imgs=[...document.querySelectorAll('.images-wrapper img')];
-const lb=document.getElementById('lightbox');
-const lbImg=lb.querySelector('img');
-let idx=0;
-imgs.forEach((img,i)=>img.onclick=()=>{idx=i;lb.classList.add('active');lbImg.src=img.src;});
-document.querySelector('.lightbox-arrow.left').onclick=()=>{idx=(idx-1+imgs.length)%imgs.length;lbImg.src=imgs[idx].src;}
-document.querySelector('.lightbox-arrow.right').onclick=()=>{idx=(idx+1)%imgs.length;lbImg.src=imgs[idx].src;}
-lb.onclick=e=>{if(e.target===lb)lb.classList.remove('active');};
-</script>
-
+<dialog id="lightbox">
+  <button class="close" aria-label="Close image">×</button>
+  <button class="lightbox-arrow left" aria-label="Previous image">❮</button>
+  <img alt="">
+  <button class="lightbox-arrow right" aria-label="Next image">❯</button>
+</dialog>
+<script src="gallery.js"></script>
 </body>
 </html>

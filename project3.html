@@ -152,6 +152,8 @@
   color: #999;
 }
 </style>
+<link rel="stylesheet" href="gallery.css">
+<noscript><style>.fade {opacity:1;transform:none}</style></noscript>
 </head>
 
 <body>
@@ -173,74 +175,31 @@ Live Production Camera
 
 <div class="images-wrapper">
 
-  <img class="full fade" src="images03/P3_01.png" alt="OBSBOT Tail2 – Frame 1" />
+  <img style="aspect-ratio:auto 3380/1648" decoding="async" class="full fade" src="images03/P3_01.png" alt="OBSBOT Tail2 – Frame 1" />
 
   <video class="project-video fade" autoplay loop muted playsinline controls>
     <source src="images03/P3_animation1.mp4" type="video/mp4">
   </video>
 
-  <img class="full fade" src="images03/P3_05.png" alt="OBSBOT Tail2 – Frame 1" />
+  <img style="aspect-ratio:auto 3840/2160" decoding="async" loading="lazy" class="full fade" src="images03/P3_05.png" alt="OBSBOT Tail2 – Frame 1" />
 
-   <img class="full fade" src="images03/P3_06.png" alt="OBSBOT Tail2 – Frame 1" />
+   <img style="aspect-ratio:auto 1920/1080" decoding="async" loading="lazy" class="full fade" src="images03/P3_06.png" alt="OBSBOT Tail2 – Frame 1" />
 
   <div class="row-two fade">
-    <img src="images03/P3_02.png" alt="OBSBOT Tail2 – Frame 2" />
-    <img src="images03/P3_03.png" alt="OBSBOT Tail2 – Frame 3" />
+    <img style="aspect-ratio:auto 3094/1804" decoding="async" loading="lazy" src="images03/P3_02.png" alt="OBSBOT Tail2 – Frame 2" />
+    <img style="aspect-ratio:auto 3136/1738" decoding="async" loading="lazy" src="images03/P3_03.png" alt="OBSBOT Tail2 – Frame 3" />
   </div>
 
-  <img class="full fade" src="images03/P3_04.png" alt="OBSBOT Tail2 – Frame 4" />
+  <img style="aspect-ratio:auto 3082/1814" decoding="async" loading="lazy" class="full fade" src="images03/P3_04.png" alt="OBSBOT Tail2 – Frame 4" />
 
 </div>
 
-<div id="lightbox">
-  <span class="lightbox-arrow left">&#10094;</span>
-  <img src="">
-  <span class="lightbox-arrow right">&#10095;</span>
-</div>
-
-<div class="the-end fade">— The End —</div>
-
-<script>
-/* 滚动进度条 */
-window.addEventListener('scroll', () => {
-  const scrollTop = window.scrollY;
-  const docHeight = document.body.scrollHeight - window.innerHeight;
-  const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-  document.getElementById('progress-bar').style.width = progress + "%";
-});
-
-/* Fade-in */
-const fades = document.querySelectorAll('.fade');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
-},{ threshold: 0.15 });
-fades.forEach(el => observer.observe(el));
-
-/* Lightbox */
-const imgs = [...document.querySelectorAll('.images-wrapper img')];
-const lightbox = document.getElementById('lightbox');
-const lightboxImg = lightbox.querySelector('img');
-let currentIndex = 0;
-
-imgs.forEach((img, index) => {
-  img.addEventListener('click', () => {
-    currentIndex = index;
-    lightbox.classList.add('active');
-    lightboxImg.src = img.src;
-  });
-});
-
-document.querySelector('.lightbox-arrow.left').onclick = () => {
-  currentIndex = (currentIndex - 1 + imgs.length) % imgs.length;
-  lightboxImg.src = imgs[currentIndex].src;
-};
-document.querySelector('.lightbox-arrow.right').onclick = () => {
-  currentIndex = (currentIndex + 1) % imgs.length;
-  lightboxImg.src = imgs[currentIndex].src;
-};
-
-lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove('active'); };
-</script>
-
+<dialog id="lightbox">
+  <button class="close" aria-label="Close image">×</button>
+  <button class="lightbox-arrow left" aria-label="Previous image">❮</button>
+  <img alt="">
+  <button class="lightbox-arrow right" aria-label="Next image">❯</button>
+</dialog>
+<script src="gallery.js"></script>
 </body>
 </html>

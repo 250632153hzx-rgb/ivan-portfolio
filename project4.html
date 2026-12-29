@@ -198,6 +198,8 @@
   color: #999;
 }
 </style>
+<link rel="stylesheet" href="gallery.css">
+<noscript><style>.fade {opacity:1;transform:none}</style></noscript>
 </head>
 
 <body>
@@ -223,7 +225,7 @@ PTZ Streaming Camera
     <source src="images04/P4_animation01.mp4" type="video/mp4">
   </video>
 
-  <img class="fade" src="images04/P4_01.png" alt="OBSBOT Tail Air – Frame 1" />
+  <img style="aspect-ratio:auto 3410/1824" decoding="async" class="fade" src="images04/P4_01.png" alt="OBSBOT Tail Air – Frame 1" />
 
   <div class="video-row fade">
     <video class="small-video" autoplay loop muted playsinline controls>
@@ -234,92 +236,49 @@ PTZ Streaming Camera
     </video>
   </div>
 
-  <img class="fade" src="images04/P4_02.jpg" alt="OBSBOT Tail Air – Frame 2" />
+  <img style="aspect-ratio:auto 3500/1976" decoding="async" loading="lazy" class="fade" src="images04/P4_02.jpg" alt="OBSBOT Tail Air – Frame 2" />
 
   <div class="row-three fade">
-    <img src="images04/P4_03_01.png" alt="OBSBOT Tail Air – Frame 3-1" />
-    <img src="images04/P4_03_02.png" alt="OBSBOT Tail Air – Frame 3-2" />
-    <img src="images04/P4_03_03.png" alt="OBSBOT Tail Air – Frame 3-3" />
+    <img style="aspect-ratio:auto 2000/2000" decoding="async" loading="lazy" src="images04/P4_03_01.png" alt="OBSBOT Tail Air – Frame 3-1" />
+    <img style="aspect-ratio:auto 3000/3000" decoding="async" loading="lazy" src="images04/P4_03_02.png" alt="OBSBOT Tail Air – Frame 3-2" />
+    <img style="aspect-ratio:auto 2000/2000" decoding="async" loading="lazy" src="images04/P4_03_03.png" alt="OBSBOT Tail Air – Frame 3-3" />
   </div>
 
   <div class="row fade">
-    <img src="images04/P4_04_01.png" alt="OBSBOT Tail Air – Frame 4-1" />
-    <img src="images04/P4_04_02.png" alt="OBSBOT Tail Air – Frame 4-2" />
+    <img style="aspect-ratio:auto 2500/1500" decoding="async" loading="lazy" src="images04/P4_04_01.png" alt="OBSBOT Tail Air – Frame 4-1" />
+    <img style="aspect-ratio:auto 2500/1473" decoding="async" loading="lazy" src="images04/P4_04_02.png" alt="OBSBOT Tail Air – Frame 4-2" />
   </div>
 
   <div class="row fade">
-    <img src="images04/P4_05_01.png" alt="OBSBOT Tail Air – Frame 5-1" />
-    <img src="images04/P4_05_02.png" alt="OBSBOT Tail Air – Frame 5-2" />
+    <img style="aspect-ratio:auto 1500/1500" decoding="async" loading="lazy" src="images04/P4_05_01.png" alt="OBSBOT Tail Air – Frame 5-1" />
+    <img style="aspect-ratio:auto 1500/1500" decoding="async" loading="lazy" src="images04/P4_05_02.png" alt="OBSBOT Tail Air – Frame 5-2" />
   </div>
 
   <div class="row fade">
-    <img src="images04/P4_05_03.png" alt="OBSBOT Tail Air – Frame 6-1" />
-    <img src="images04/P4_06_01.jpg" alt="OBSBOT Tail Air – Frame 6-2" />
+    <img style="aspect-ratio:auto 1500/1500" decoding="async" loading="lazy" src="images04/P4_05_03.png" alt="OBSBOT Tail Air – Frame 6-1" />
+    <img style="aspect-ratio:auto 1300/1300" decoding="async" loading="lazy" src="images04/P4_06_01.jpg" alt="OBSBOT Tail Air – Frame 6-2" />
   </div>
 
   <div class="row fade">
-    <img src="images04/P4_06_02.jpg" alt="OBSBOT Tail Air – Frame 7-1" />
-    <img src="images04/P4_06_03.jpg" alt="OBSBOT Tail Air – Frame 7-2" />
+    <img style="aspect-ratio:auto 1080/1080" decoding="async" loading="lazy" src="images04/P4_06_02.jpg" alt="OBSBOT Tail Air – Frame 7-1" />
+    <img style="aspect-ratio:auto 1080/1080" decoding="async" loading="lazy" src="images04/P4_06_03.jpg" alt="OBSBOT Tail Air – Frame 7-2" />
   </div>
 
   <div class="row-large fade">
-    <img src="images04/P4_07_01.jpg" alt="OBSBOT Tail Air – Frame 8-1" />
-    <img src="images04/P4_07_02.jpg" alt="OBSBOT Tail Air – Frame 8-2" />
+    <img style="aspect-ratio:auto 1080/1440" decoding="async" loading="lazy" src="images04/P4_07_01.jpg" alt="OBSBOT Tail Air – Frame 8-1" />
+    <img style="aspect-ratio:auto 1080/1440" decoding="async" loading="lazy" src="images04/P4_07_02.jpg" alt="OBSBOT Tail Air – Frame 8-2" />
   </div>
 
 </div>
 
 <div class="the-end fade">— The End —</div>
 
-<div id="lightbox">
-  <span class="lightbox-arrow left">&#10094;</span>
-  <img src="">
-  <span class="lightbox-arrow right">&#10095;</span>
-</div>
-
-<script>
-/* 滚动进度条 */
-window.addEventListener('scroll', () => {
-  const scrollTop = window.scrollY;
-  const docHeight = document.body.scrollHeight - window.innerHeight;
-  const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-  document.getElementById('progress-bar').style.width = progress + "%";
-});
-
-/* Fade-in */
-const fades = document.querySelectorAll('.fade');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) entry.target.classList.add('visible');
-  });
-},{ threshold: 0.15 });
-fades.forEach(el => observer.observe(el));
-
-/* Lightbox */
-const imgs = [...document.querySelectorAll('.images-wrapper img, .row img, .row-three img, .row-large img')];
-const lightbox = document.getElementById('lightbox');
-const lightboxImg = lightbox.querySelector('img');
-let currentIndex = 0;
-
-imgs.forEach((img, index) => {
-  img.addEventListener('click', () => {
-    currentIndex = index;
-    lightbox.classList.add('active');
-    lightboxImg.src = img.src;
-  });
-});
-
-document.querySelector('.lightbox-arrow.left').onclick = () => {
-  currentIndex = (currentIndex - 1 + imgs.length) % imgs.length;
-  lightboxImg.src = imgs[currentIndex].src;
-};
-document.querySelector('.lightbox-arrow.right').onclick = () => {
-  currentIndex = (currentIndex + 1) % imgs.length;
-  lightboxImg.src = imgs[currentIndex].src;
-};
-
-lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove('active'); };
-</script>
-
+<dialog id="lightbox">
+  <button class="close" aria-label="Close image">×</button>
+  <button class="lightbox-arrow left" aria-label="Previous image">❮</button>
+  <img alt="">
+  <button class="lightbox-arrow right" aria-label="Next image">❯</button>
+</dialog>
+<script src="gallery.js"></script>
 </body>
 </html>

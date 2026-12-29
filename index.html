@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Selected product visualizations, motion design and 3D renderings by Ivan, a Shenzhen-based 3D artist.">
 <title>Ivan Design – Portfolio</title>
 
 <!-- Set the loading state before the first paint; no JavaScript means no overlay. -->
 <script>
   (() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const sessionKey = "ivan-design:rainbow-intro-seen";
     try {
       // A fresh browsing session gets the intro; subsequent home visits skip it.
@@ -28,8 +30,11 @@
   })();
 </script>
 
-<!-- Elegant Mono 字体 -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- Fetch the portfolio font without blocking the loader's first paint. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 
 <style>
   /* ========== SKATEBOARD PAGE LOADER ========== */
@@ -167,12 +172,12 @@
     cursor: pointer;
   }
 
-  .lang-switch span {
+  .lang-switch button {
     margin: 0 3px;
     transition: opacity 0.25s ease;
   }
 
-  .lang-switch span:hover {
+  .lang-switch button:hover {
     opacity: 1;
   }
 
@@ -322,13 +327,6 @@
     animation: fadeUp 1.1s ease forwards;
   }
 
-  .card:nth-child(2) { animation-delay: 0.15s; }
-  .card:nth-child(3) { animation-delay: 0.30s; }
-  .card:nth-child(4) { animation-delay: 0.45s; }
-  .card:nth-child(5) { animation-delay: 0.60s; }
-  .card:nth-child(6) { animation-delay: 0.75s; }
-  .card:nth-child(7) { animation-delay: 0.90s; }
-  .card:nth-child(8) { animation-delay: 1.05s; }
 
   .card img,
   .card video {
@@ -368,6 +366,29 @@
     opacity: 1;
   }
 
+  header :where(button), .close-contact {
+    background: none; color: inherit; border: 0; font: inherit;
+    padding: 0; min-height: 44px; cursor: pointer;
+  }
+  .lang-switch button { letter-spacing: inherit; }
+  #contact-drawer { box-sizing: border-box; width: min(356px, 100%); overflow: auto; }
+  .close-contact { position: absolute; right: 12px; top: 26px; width: 44px; font-size: 26px; }
+  .card { aspect-ratio: 2 / 3; }
+  .card img, .card video { height: 100%; }
+  .grid > a:focus-visible .card-overlay { opacity: 1; }
+  @media (hover: none) { .card-overlay { opacity: 1; } }
+  @media (max-width: 480px) {
+    .header-right { gap: 10px; }
+    .lang-switch { white-space: nowrap; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { font-size: min(2.3em, 10vw) !important; }
+    .contact-item a { overflow-wrap: anywhere; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero h1, .hero p, .hero-divider, .card { animation: none; opacity: 1; transform: none; }
+    #contact-drawer, .card img, .card video { transition: none; }
+  }
+
   /* Responsive */
   @media (max-width: 768px) {
     header {
@@ -390,7 +411,7 @@
 
 <body>
 
-<!-- Full-screen loader: index.html and rainbow.html stay in the same folder. -->
+<!-- Full-screen loader: the Rainbow source is embedded below, so no extra request is needed. -->
 <div id="portfolio-loader" role="region" aria-label="Loading portfolio">
   <div class="portfolio-loader-stage">
     <iframe
@@ -404,6 +425,9 @@
   <div class="portfolio-loader-label" role="status">loading...</div>
 </div>
 
+<!-- Embedded Rainbow source, kept isolated in srcdoc to preserve its exact CSS and interactions.
+     The standalone rainbow.html remains an editable design source. -->
+<script type="application/json" id="portfolio-rainbow-source">"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>Rainbow · 滑板\u003c/title>\n\u003cstyle>\n  :root{\n    --board:#ffa346; --grip:#333231; --wheel:#161616; --metal:#cecece;\n    --hub:#f2f2f2; --shadow:#b9b9b9;\n  }\n  *{box-sizing:border-box}\n  html,body{margin:0;height:100%;width:100%;overflow:hidden;background:transparent}\n  #stage{width:100%;height:100%;background:transparent;touch-action:none}\n  canvas{display:block;width:100%;height:100%;cursor:pointer;outline:none}\n  canvas:focus-visible{outline:1px dashed var(--board);outline-offset:-3px}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv id=\"stage\">\n  \u003ccanvas id=\"art\" tabindex=\"0\" role=\"button\" aria-label=\"按住鼠标、触屏或空格键蓄力，松开让滑板跳起来翻转。\">滑板加载动画\u003c/canvas>\n\u003c/div>\n\u003cscript>\n(() => {\n  'use strict';\n  const stage=document.getElementById('stage');\n  const canvas=document.getElementById('art');\n  const c=canvas.getContext('2d',{alpha:true});\n  if(!c)return;\n  const motion=matchMedia('(prefers-reduced-motion: reduce)');\n  const styles=getComputedStyle(document.documentElement);\n  const get=(k,d)=>styles.getPropertyValue(k).trim()||d;\n  const C={\n    board:get('--board','#ffa346'),grip:get('--grip','#333231'),wheel:get('--wheel','#161616'),\n    metal:get('--metal','#cecece'),hub:get('--hub','#f2f2f2'),\n    shadow:get('--shadow','#b9b9b9')\n  };\n  const PI=Math.PI, TAU=2*PI, L=120, TRUCK=64, BASE=33, DUR=1.02, PRESS=.155, LAND=.89;\n  const CHARGE_DEPTH=4.5, CHARGE_TIME=DUR*PRESS*.68, RELEASE_TIME=DUR*PRESS*.32;\n  let width=1,height=1,dpr=1,scale=1,raf=0,last=0,time=0,spin=0,active=true,visible=true,flip=null,impact=0;\n  let heldBy=null,holdAge=0,releaseCompression=null;\n  let reportState=()=>{};\n  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n  const mix=(a,b,t)=>a+(b-a)*t;\n  const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};\n\n\n  function roundRect(x,y,w,h,r,fill){\n    r=clamp(r,0,Math.min(w,h)/2);\n    c.beginPath();c.moveTo(x+r,y);\n    c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);\n    c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);\n    c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);\n    c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();\n    c.fillStyle=fill;c.fill();\n  }\n  function ellipse(x,y,rx,ry,fill){\n    c.beginPath();c.ellipse(x,y,Math.max(.05,rx),Math.max(.05,ry),0,0,TAU);\n    c.fillStyle=fill;c.fill();\n  }\n  function segment(x1,y1,x2,y2,col,w){\n    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);\n    c.lineCap='round';c.strokeStyle=col;c.lineWidth=w;c.stroke();\n  }\n  // Project the same 3D longitudinal roll for the deck, trucks and wheels.\n  // Screen y points down; positive depth faces the viewer. A negative roll\n  // lowers the near (+z) edge first, bringing the dark grip surface into view.\n  function rollProjection(roll,jump=0){\n    const sin=Math.sin(roll),cos=Math.cos(roll);\n    // As the board leaves the ground, show an unmistakable three-quarter\n    // view. Fade back into the exact original side profile before landing.\n    const air=smooth(jump/(motion.matches?15:32));\n    const yaw=.30*air,elevation=.13*air;\n    const cy=Math.cos(yaw),sy=Math.sin(yaw),ce=Math.cos(elevation),se=Math.sin(elevation);\n    // Camera-space normals decide which surface and which wheel face are visible.\n    const underside=sin*cy*ce-cos*se;\n    const nearAxis=cos*cy*ce+sin*se;\n    const f=Math.sqrt(clamp(1-nearAxis*nearAxis,0,1));\n    const project=(x,y,z)=>{\n      const yr=y*cos-z*sin,zr=y*sin+z*cos;\n      const xx=x*cy+zr*sy,zz=-x*sy+zr*cy;\n      const yy=yr*ce+zz*se,depth=zz*ce-yr*se;\n      const k=1+depth*air/720;\n      return {x:xx*k,y:yy*k,z:depth,k};\n    };\n    return {sin,cos,f,project,underside,nearAxis};\n  }\n  function face(points,shade=0,color=C.board){\n    c.beginPath();\n    points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));\n    c.closePath();c.fillStyle=color;c.fill();\n    if(shade>0){\n      c.save();c.globalAlpha*=shade;c.fillStyle='#000';c.fill();c.restore();\n    }\n  }\n  // The rounded horizontal outline and a circular thickness bevel share\n  // the same geometry, so the nose and tail stay rounded from every angle.\n  const DECK_R=2.85;\n  const kickAt=x=>-14*smooth((Math.abs(x)-91)/29);\n  const deckOutline=(()=>{\n    const cap=27,half=26.5,points=[];\n    const add=(x,z,nx,nz)=>points.push({x,z,nx,nz});\n    for(let i=0;i\u003c=22;i++){\n      const a=PI/2+PI*i/22;\n      add(-L+cap+Math.cos(a)*cap,Math.sin(a)*half,Math.cos(a),Math.sin(a));\n    }\n    for(const x of [-91,0,91])add(x,-half,0,-1);\n    for(let i=0;i\u003c=22;i++){\n      const a=-PI/2+PI*i/22;\n      add(L-cap+Math.cos(a)*cap,Math.sin(a)*half,Math.cos(a),Math.sin(a));\n    }\n    for(const x of [91,0,-91])add(x,half,0,1);\n    return points;\n  })();\n  function deckRing(project,inset,h,compression){\n    return deckOutline.map(p=>{\n      const x=p.x-p.nx*inset,z=p.z-p.nz*inset;\n      return project(x,kickAt(x)+compression+h,z);\n    });\n  }\n  function deck(view,compression=0){\n    const {underside,f,project}=view;\n    if(f\u003c.001&&Math.abs(underside)\u003c.001){\n      // In the pure side profile, a round-capped stroke avoids any blunt\n      // vertical cut at the tips and keeps the original deck thickness.\n      c.save();c.beginPath();\n      for(let i=0;i\u003c=96;i++){\n        const x=mix(-L+DECK_R,L-DECK_R,i/96);\n        const p=project(x,kickAt(x)+compression,0);\n        if(i===0)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);\n      }\n      c.strokeStyle=C.board;c.lineWidth=DECK_R*2;c.lineCap='round';c.lineJoin='round';\n      c.stroke();c.restore();return;\n    }\n    // Six bevel bands approximate a circular edge through the full thickness.\n    // The outermost part reaches the original nose/tail limits at mid-thickness.\n    const rings=Array.from({length:7},(_,i)=>{\n      const a=-PI/2+PI*i/6;\n      return deckRing(project,DECK_R*(1-Math.cos(a)),DECK_R*Math.sin(a),compression);\n    });\n    const top=rings[0],bottom=rings[rings.length-1],topFacing=underside\u003c0;\n    face(topFacing?bottom:top,0);\n    const sides=[];\n    for(let r=0;r\u003crings.length-1;r++){\n      const a=rings[r],b=rings[r+1];\n      for(let i=0;i\u003cdeckOutline.length;i++){\n        const j=(i+1)%deckOutline.length;\n        const points=[a[i],a[j],b[j],b[i]];\n        sides.push({points,z:points.reduce((sum,p)=>sum+p.z,0)/4});\n      }\n    }\n    sides.sort((a,b)=>a.z-b.z);\n    for(const side of sides)face(side.points,.15*f);\n    face(topFacing?top:bottom,topFacing?.08*f:0);\n    if(topFacing&&underside\u003c-.006){\n      // Keep a thin orange margin around the slightly inset grip surface.\n      face(deckRing(project,4.4,-DECK_R-.10,compression),0,C.grip);\n    }\n  }\n  function wheelProfile(p,face,outer){\n    const w=mix(17.2,17.0,face),h=mix(17.2,8.5,face);\n    c.save();c.translate(p.x,p.y);c.scale(p.k,p.k);\n    roundRect(-w/2,-h/2,w,h,mix(8.6,3.2,face),C.wheel);\n    if(face\u003c.65){\n      c.globalAlpha*=(1-smooth(face/.65))*(outer?1:.58);\n      ellipse(0,0,5.3,5.3,C.hub);\n      ellipse(0,0,3.9,3.9,C.wheel);\n      ellipse(0,0,1.35,1.35,C.metal);\n      for(let i=0;i\u003c3;i++){\n        const a=spin+i*TAU/3;\n        ellipse(Math.cos(a)*3.2,Math.sin(a)*3.2,1.25,1.25,C.hub);\n      }\n    }\n    c.restore();\n  }\n  // Project the actual wheel cylinder: two circular faces separated along\n  // the transverse axle. The hub becomes edge-on with the board, rather than\n  // staying a horizontal screen-space oval throughout the flip.\n  function hull(points){\n    const p=points.slice().sort((a,b)=>a.x-b.x||a.y-b.y);\n    const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);\n    const lower=[],upper=[];\n    for(const v of p){\n      while(lower.length>1&&cross(lower[lower.length-2],lower[lower.length-1],v)\u003c=0)lower.pop();\n      lower.push(v);\n    }\n    for(let i=p.length-1;i>=0;i--){\n      const v=p[i];\n      while(upper.length>1&&cross(upper[upper.length-2],upper[upper.length-1],v)\u003c=0)upper.pop();\n      upper.push(v);\n    }\n    return lower.slice(0,-1).concat(upper.slice(0,-1));\n  }\n  function wheel(x,z,view,outer){\n    const {project,nearAxis,f}=view;\n    if(f\u003c.003){wheelProfile(project(x,17.5,z),f,outer);return}\n    const frontZ=z+(nearAxis>=0?3.7:-3.7),backZ=2*z-frontZ;\n    const circle=(zz,r,dx=0,dy=0)=>Array.from({length:36},(_,i)=>{\n      const a=i*TAU/36;\n      return project(x+dx+r*Math.cos(a),17.5+dy+r*Math.sin(a),zz);\n    });\n    const front=circle(frontZ,8.6),back=circle(backZ,8.6);\n    // The tread is solid; the visible face and hub share the same 3D plane.\n    face(hull(front.concat(back)),0,C.wheel);\n    if(Math.abs(nearAxis)>.12){\n      c.save();\n      c.globalAlpha*=smooth((Math.abs(nearAxis)-.12)/.62)*(outer?1:.58);\n      face(circle(frontZ,5.3),0,C.hub);\n      face(circle(frontZ,3.9),0,C.wheel);\n      face(circle(frontZ,1.35),0,C.metal);\n      for(let i=0;i\u003c3;i++){\n        const a=spin+i*TAU/3;\n        face(circle(frontZ,1.25,Math.cos(a)*3.2,Math.sin(a)*3.2),0,C.hub);\n      }\n      c.restore();\n    }\n  }\n  function hardware(view,compression=0){\n    const {nearAxis,f,project}=view;\n    for(const x of [-TRUCK,TRUCK]){\n      const mount=project(x,3+compression,0);\n      const stem=project(x,4+compression,0);\n      const center=project(x,17.5,0);\n      const far=project(x,17.5,-18.5),near=project(x,17.5,18.5);\n      const plateW=mix(16,24,f)*mount.k,plateH=mix(4,8.8,f)*mount.k;\n      const wheels=[{z:-18.5,p:far,outer:nearAxis\u003c0},{z:18.5,p:near,outer:nearAxis>=0}].sort((a,b)=>a.p.z-b.p.z);\n      // Keep the axle behind both wheels, with the deeper wheel drawn first.\n      // This keeps the front/back wheel relationship through the entire roll.\n      roundRect(mount.x-plateW/2,mount.y-plateH/2,plateW,plateH,3,C.hub);\n      segment(stem.x,stem.y,center.x,center.y,C.metal,mix(8,5,f));\n      if(f>.025)segment(far.x,far.y,near.x,near.y,C.metal,mix(4,5.5,f));\n      if(Math.hypot(far.x-near.x,far.y-near.y)>.9){\n        wheel(x,wheels[0].z,view,wheels[0].outer);\n      }\n      wheel(x,wheels[1].z,view,wheels[1].outer);\n    }\n  }\n  function skateboard(x,y,roll,pitch,compression,jump=0){\n    c.save();c.translate(x,y);c.rotate(pitch);\n    const view=rollProjection(roll,jump);\n    // During the first half-turn, the grip is in front of the wheels.\n    // As the grip approaches a full face-on view, smoothly occlude the last\n    // little tire silhouettes. The wheel group is fully hidden at the top\n    // view, then returns behind the deck edge as the underside rolls forward.\n    if(view.underside>0.001){deck(view,compression);hardware(view,compression)}\n    else {\n      const visibility=smooth((view.underside+.80)/.44);\n      if(visibility>.001){\n        c.save();c.globalAlpha*=visibility;\n        hardware(view,compression);\n        c.restore();\n      }\n      deck(view,compression);\n    }\n    c.restore();\n  }\n\n  function pose(){\n    let jump=0,roll=0,pitch=0,travel=0,compression=0;\n    if(flip!==null){\n      const t=clamp(flip/DUR,0,1);\n      if(t\u003cPRESS){\n        // Both ends of the deck press vertically together, with the wheels planted.\n        // Slightly slower compression and a quicker release before takeoff.\n        const p=t/PRESS;\n        compression=releaseCompression===null\n          ?CHARGE_DEPTH*(p\u003c.68?smooth(p/.68):1-smooth((p-.68)/.32))\n          :releaseCompression*(1-smooth((flip-CHARGE_TIME)/RELEASE_TIME));\n      }else if(t\u003cLAND){\n        const p=(t-PRESS)/(LAND-PRESS);\n        jump=Math.sin(PI*p)*(motion.matches?35:81);\n        roll=-TAU*smooth((p-.07)/.87);\n        pitch=-.23*Math.sin(TAU*p)+.045*Math.sin(PI*p);\n        travel=12*Math.sin(PI*p);\n      }else{\n        // Land level, absorb the impact evenly and rebound to the neutral height.\n        const p=(t-LAND)/(1-LAND);\n        compression=3.2*Math.sin(PI*p);\n        roll=-TAU;\n      }\n    }else if(heldBy!==null){\n      // Stay level and compressed for as long as the button is held.\n      compression=CHARGE_DEPTH*smooth(holdAge/CHARGE_TIME);\n    }else if(!motion.matches){\n      pitch=.010*Math.sin(time*8.4);\n      travel=1.6*Math.sin(time*2.8);\n    }\n    return {x:64+travel,y:BASE-jump,jump,roll,pitch,compression};\n  }\n\n  // The color follows distance from the wheel. Shape is sampled once per puff.\n  const spectrum=[[255,88,94],[255,148,59],[255,207,58],[55,197,140],[67,158,251],[144,103,236]];\n  const random=(a,b)=>mix(a,b,Math.random());\n  const clouds=[];\n  function puff(distance){\n    return {distance, size:random(.80,1.19), left:random(.45,.77), right:random(.42,.72),\n      width:random(.86,1.17), offset:random(-.23,.23), lift:random(1,6),\n      dust:Math.random()\u003c.39?random(1.1,2.6):0, dx:random(-10,10), gap:random(2,6)};\n  }\n  let spacing=random(12,16);\n  for(let d=9;d\u003c184;d+=random(12,16))clouds.unshift(puff(d));\n  function moveClouds(dt){\n    if(motion.matches)return;\n    for(const q of clouds)q.distance+=dt*(139+impact*50)*options.speed/100;\n    while(clouds[0].distance>185)clouds.shift();\n    while(clouds[clouds.length-1].distance>=spacing){\n      clouds.push(puff(clouds[clouds.length-1].distance-spacing));\n      spacing=random(12,16);\n    }\n  }\n  // Small at the wheel, fullest just behind it, then taper left.\n  function puffRadius(d){\n    return 4.2+6.6*smooth(d/32)-7.4*smooth((d-32)/145);\n  }\n  const options=Object.freeze({\"size\": 95, \"length\": 109, \"x\": -22, \"y\": 0, \"wide\": 111, \"tall\": 105, \"variation\": 100, \"dust\": 100, \"soft\": 4, \"opacity\": 92, \"speed\": 76, \"lift\": 100});\n  // Feather the silhouette in object space so small puffs stay legible.\n  function paintCloud(q,rgb,alpha,dustRadius,dustY){\n    const blur=options.soft/100;\n    const layers=blur?16:1;\n    let previous=0;\n    for(let j=0;j\u003clayers;j++){\n      const u=(j+.5)/layers, delta=(1-2*u)*.43*blur;\n      const coverage=alpha*smooth((j+1)/layers);\n      c.globalAlpha=(coverage-previous)/(1-previous);\n      previous=coverage;\n      const tint=Math.max(0,delta)*.52;\n      c.fillStyle='rgb('+rgb.map(v=>Math.round(mix(v,176,tint))).join(',')+')';\n      if(dustRadius>0){\n        c.beginPath();c.arc(q.dx,dustY,dustRadius*(1+delta),0,TAU);c.fill();\n      }\n      c.save();c.scale(q.radius*q.width*options.wide/100,q.radius*options.tall/100);\n      c.beginPath();\n      for(const [x,a] of [[-.88,q.left],[q.offset,1],[.88,q.right]]){\n        c.moveTo(x+a+delta,-a);c.arc(x,-a,a+delta,0,TAU);\n      }\n      c.rect(-.88,-.56,1.76,.56+delta);c.fill();c.restore();\n    }\n  }\n  function drawTrail(p){\n    const air=smooth(p.jump/(motion.matches?35:81));\n    const scaleCloud=(1-.7*air)*(1+.12*impact);\n    c.save();\n    c.translate(-8+options.x,BASE+25-options.y);\n    c.scale(options.size/100,options.size/100);\n    for(const q of clouds){\n      const d=q.distance,t=d/185;\n      const fade=smooth(d/12)*(1-smooth((d-135)/50));\n      const r=puffRadius(d)*mix(1,q.size,options.variation/100)*(.52+.48*fade)*scaleCloud;\n      const hue=clamp((d-10)/25,0,5),i=Math.min(4,Math.floor(hue));\n      const rgb=spectrum[i].map((v,k)=>Math.round(mix(v,spectrum[i+1][k],smooth(hue-i))));\n      c.save();\n      c.translate(-d*options.length/100,-t*t*q.lift*options.lift/100);\n      paintCloud({...q,radius:r},rgb,options.opacity/100*fade*(1-.78*air),\n        q.dust*options.dust/100*scaleCloud*fade*puffRadius(d)/10.8,-r*2*options.tall/100-(q.gap+4*t)*scaleCloud);\n      c.restore();\n    }\n    c.restore();\n  }\n  function draw(){\n    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);\n    c.setTransform(dpr*scale,0,0,dpr*scale,width*dpr*.5,height*dpr*.5);\n    const p=pose();\n    drawTrail(p);\n    c.save();\n    c.globalAlpha=.40*(1-clamp(p.jump/105,0,.72));\n    // Reference's subtle contact line remains at the virtual ground level.\n    const s=mix(105,83,clamp(p.jump/81,0,1));\n    segment(p.x-s,BASE+26,p.x+s,BASE+26,C.shadow,2.9);\n    c.restore();\n    skateboard(p.x,p.y,p.roll,p.pitch,p.compression,p.jump);\n  }\n  function resize(){\n    const r=stage.getBoundingClientRect();\n    width=Math.max(1,r.width);height=Math.max(1,r.height);\n    dpr=Math.min(2,window.devicePixelRatio||1);\n    canvas.width=Math.max(1,Math.round(width*dpr));\n    canvas.height=Math.max(1,Math.round(height*dpr));\n    scale=Math.min(width/510,height/190);\n    draw();wake();\n  }\n  function tick(now){\n    raf=0;\n    if(!active||!visible||document.hidden){last=0;return}\n    const dt=last?Math.min((now-last)/1000,.05):1/60;\n    last=now;time+=dt;spin=(spin+dt*21)%TAU;\n    if(heldBy!==null)holdAge=Math.min(CHARGE_TIME,holdAge+dt);\n    if(flip!==null){\n      const prev=flip;flip+=dt;\n      if(prev\u003cDUR*LAND&&flip>=DUR*LAND&&!motion.matches){\n        impact=1;\n      }\n      if(flip>=DUR){\n        flip=null;releaseCompression=null;\n        window.dispatchEvent(new CustomEvent('skate:landed'));reportState();\n      }\n    }\n    impact=Math.max(0,impact-dt*4);moveClouds(dt);draw();\n    if(!motion.matches||flip!==null||(heldBy!==null&&holdAge\u003cCHARGE_TIME))wake();else last=0;\n  }\n  function wake(){\n    if(!raf&&active&&visible&&!document.hidden)raf=requestAnimationFrame(tick);\n  }\n  function trick(){\n    // Preserve the automatic loading-complete animation for programmatic calls.\n    if(!active||flip!==null||heldBy!==null)return false;\n    releaseCompression=null;flip=0;reportState();wake();return true;\n  }\n  function beginHold(source){\n    if(!active||flip!==null||heldBy!==null)return false;\n    heldBy=source;holdAge=0;reportState();wake();return true;\n  }\n  function endHold(source){\n    if(!active||heldBy===null||heldBy!==source)return false;\n    // Start the spring release from the exact current compression, not from rest.\n    releaseCompression=CHARGE_DEPTH*smooth(holdAge/CHARGE_TIME);\n    heldBy=null;holdAge=0;flip=CHARGE_TIME;reportState();wake();return true;\n  }\n  function cancelHold(){\n    if(heldBy===null)return;\n    heldBy=null;holdAge=0;reportState();draw();wake();\n  }\n  function setActive(next){\n    active=!!next;last=0;\n    if(active)wake();else{\n      cancelHold();\n      if(raf){cancelAnimationFrame(raf);raf=0}\n    }\n  }\n  canvas.addEventListener('pointerdown',e=>{\n    if(e.button!==0||e.isPrimary===false)return;\n    if(beginHold(e.pointerId)){\n      e.preventDefault();\n      canvas.setPointerCapture?.(e.pointerId);\n    }\n  });\n  // Pointer capture plus the window listener allow releasing outside the board.\n  window.addEventListener('pointerup',e=>endHold(e.pointerId));\n  window.addEventListener('pointercancel',e=>{\n    if(heldBy===e.pointerId)cancelHold();\n  });\n  canvas.addEventListener('lostpointercapture',e=>{\n    if(heldBy===e.pointerId)cancelHold();\n  });\n  canvas.addEventListener('keydown',e=>{\n    if(e.key===' '||e.key==='Enter'){\n      e.preventDefault();\n      if(!e.repeat)beginHold('key:'+e.key);\n    }\n  });\n  window.addEventListener('keyup',e=>{\n    if(heldBy==='key:'+e.key){e.preventDefault();endHold('key:'+e.key)}\n  });\n  canvas.addEventListener('blur',()=>{\n    if(typeof heldBy==='string')cancelHold();\n  });\n  window.addEventListener('blur',cancelHold);\n  if('ResizeObserver' in window)new ResizeObserver(resize).observe(stage);\n  else window.addEventListener('resize',resize);\n  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{\n    visible=entry.isIntersecting;last=0;\n    if(visible)wake();else if(raf){cancelAnimationFrame(raf);raf=0}\n  }).observe(stage);\n  document.addEventListener('visibilitychange',()=>{\n    last=0;\n    if(document.hidden){\n      cancelHold();\n      if(raf){cancelAnimationFrame(raf);raf=0}\n    }else wake();\n  });\n  motion.addEventListener?.('change',()=>{impact=0;draw();wake()});\n  // Integration: call skateLoader.flip() when loading has completed.\n  // Listen for \"skate:landed\" to reveal the page precisely on landing.\n  window.skateLoader=Object.freeze({flip:trick,setActive,isFlipping:()=>flip!==null});\n  // Optional iframe integration. The standalone animation and its interaction\n  // remain unchanged. A trusted same-origin parent can trigger the flip and\n  // listen for the landing, including when both files are opened locally.\n  resize();\n  if(window.parent!==window){\n    let trustedOrigin='null';\n    try{\n      if(window.parent.location.protocol!=='file:')trustedOrigin=window.parent.location.origin;\n    }catch{\n      // Opaque file:// origins still use the existing null-origin handshake.\n    }\n    const targetOrigin=trustedOrigin==='null'?'*':trustedOrigin;\n    const currentState=()=>heldBy!==null?'holding':flip!==null?'flipping':'idle';\n    const notify=type=>window.parent.postMessage({type,state:currentState()},targetOrigin);\n    reportState=()=>notify('ivan-skate:state');\n    window.addEventListener('message',e=>{\n      if(e.source!==window.parent||e.origin!==trustedOrigin)return;\n      if(e.data?.type==='ivan-skate:status')notify('ivan-skate:ready');\n      else if(e.data?.type==='ivan-skate:flip'&&!window.skateLoader.flip())reportState();\n    });\n    window.addEventListener('skate:landed',()=>notify('ivan-skate:landed'));\n    notify('ivan-skate:ready');\n  }\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n"</script>
 <script>
 (() => {
   "use strict";
@@ -411,8 +435,10 @@
   const loader = document.getElementById("portfolio-loader");
   const frame = document.getElementById("portfolio-loader-frame");
   const root = document.documentElement;
+  const source = document.getElementById("portfolio-rainbow-source");
   if (!root.classList.contains("portfolio-loading")) {
     // No iframe navigation, canvas rendering or loading delay on return visits.
+    source.remove();
     loader.remove();
     return;
   }
@@ -441,7 +467,7 @@
     revealed = true;
     [minimumTimer, readyTimer, flipTimer, watchdog].forEach(clearTimeout);
     window.removeEventListener("message", receive);
-    window.removeEventListener("load", onPageLoad);
+    document.removeEventListener("DOMContentLoaded", onPageLoad);
     // Record completion before revealing the homepage (not on initial entry).
     try { window.sessionStorage.setItem(sessionKey, "1"); } catch {}
     root.classList.remove("portfolio-loading");
@@ -516,28 +542,43 @@
 
   function onPageLoad() {
     pageLoaded = true;
-    if (!frameReady) {
-      send("ivan-skate:status");
-      readyTimer = window.setTimeout(reveal, 2000);
-    }
+    if (!frameReady) send("ivan-skate:status");
     maybeFlip();
   }
 
   window.addEventListener("message", receive);
   frame.addEventListener("load", () => send("ivan-skate:status"));
-  // Only fetch the animation on the first home visit in this tab session.
-  frame.src = frame.dataset.src;
-  // Also works if the iframe or homepage is already cached.
+  // A broken or unsupported animation should not leave loading text alone.
+  // Start this deadline immediately, independent of the homepage load event.
+  readyTimer = window.setTimeout(() => {
+    if (!frameReady) reveal();
+  }, 2000);
+  try {
+    if ("srcdoc" in frame) {
+      // The animation runs without fetching rainbow.html. The inherited
+      // origin allows the existing parent/child message protocol to work.
+      frame.srcdoc = JSON.parse(source.textContent);
+    } else {
+      frame.src = frame.dataset.src; // Compatibility fallback for old browsers.
+    }
+  } catch {
+    source.remove();
+    reveal();
+    return;
+  }
+  source.remove();
   send("ivan-skate:status");
-  if (document.readyState === "complete") onPageLoad();
-  else window.addEventListener("load", onPageLoad, { once: true });
+  if (document.readyState !== "loading") onPageLoad();
+  else document.addEventListener("DOMContentLoaded", onPageLoad, { once: true });
 
   // Slow or failed media should never keep the visitor trapped on the loader.
-  watchdog = window.setTimeout(() => {
-    pageLoaded = true;
-    if (frameReady) maybeFlip();
-    else reveal();
-  }, 15000);
+  if (!revealed) {
+    watchdog = window.setTimeout(() => {
+      pageLoaded = true;
+      if (frameReady) maybeFlip();
+      else reveal();
+    }, 15000);
+  }
   window.__portfolioLoaderStarted = true;
 })();
 </script>
@@ -545,7 +586,8 @@
 <div id="portfolio-site">
 
 <!-- CONTACT DRAWER -->
-<div id="contact-drawer">
+<div id="contact-drawer" inert>
+  <button class="close-contact" aria-label="Close contact panel">×</button>
   <div class="contact-title">CONTACT</div>
 
   <div class="contact-item">
@@ -570,12 +612,12 @@
   </div>
 
   <div class="header-right">
-    <div class="contact-btn" onclick="toggleDrawer()">CONTACT</div>
+    <button class="contact-btn" aria-controls="contact-drawer" aria-expanded="false">CONTACT</button>
 
     <!-- Language Switch -->
     <div class="lang-switch">
-      <span onclick="setLang('en')" id="btn-en">EN</span> |
-      <span onclick="setLang('zh')" id="btn-zh">中文</span>
+      <button onclick="setLang('en')" id="btn-en">EN</button> |
+      <button onclick="setLang('zh')" id="btn-zh" lang="zh-CN">中文</button>
     </div>
   </div>
 </header>
@@ -601,9 +643,9 @@
         <!-- 10. Q3 Air Pro -->
     <a href="project10.html">
       <div class="card">
-        <img src="images10/p10_banner.jpg" />
+        <img src="covers/p10_banner.jpg" alt="" fetchpriority="high" decoding="async" />
         <div class="card-overlay">
-          <div class="card-title">Torras Cyber</div>
+          <div class="card-title" style="text-transform: none">Ostand Q3 Air</div>
         </div>
       </div>
     </a>
@@ -620,12 +662,12 @@
       </div>
     </a>
 
-            <!-- 1. Torras Cyber  -->
+            <!-- 1. TORRAS COOLiFY Cyber Fold  -->
     <a href="project9.html">
       <div class="card">
-        <img src="images09/P9_3.png" />
+        <img src="covers/P9_3.jpg" alt="" loading="lazy" decoding="async" />
         <div class="card-overlay">
-          <div class="card-title">Torras Cyber</div>
+          <div class="card-title">TORRAS COOLiFY Cyber Fold</div>
         </div>
       </div>
     </a>
@@ -633,9 +675,9 @@
     <!-- 2. The Xbox Elite Controller 3 -->
     <a href="project2.html">
       <div class="card">
-        <img src="images02/P2_banner.png" />
+        <img src="covers/P2_banner.jpg" alt="" loading="lazy" decoding="async" />
         <div class="card-overlay">
-          <div class="card-title">THE XBOX ELITE CONTROLLER</div>
+          <div class="card-title">THE XBOX ELITE CONTROLLER 3</div>
         </div>
       </div>
     </a>
@@ -643,7 +685,7 @@
     <!-- 3. OBSBOT Tail2 -->
     <a href="project3.html">
       <div class="card">
-        <img src="images03/P3_banner.png" />
+        <img src="covers/P3_banner.jpg" alt="" loading="lazy" decoding="async" />
         <div class="card-overlay">
           <div class="card-title">OBSBOT TAIL 2</div>
         </div>
@@ -653,7 +695,7 @@
     <!-- 4. OBSBOT Tail Air -->
     <a href="project4.html">
       <div class="card">
-        <img src="images04/P4_banner.png" />
+        <img src="covers/P4_banner.jpg" alt="" loading="lazy" decoding="async" />
         <div class="card-overlay">
           <div class="card-title">OBSBOT TAIL AIR</div>
         </div>
@@ -675,7 +717,7 @@
     <!-- 6. OBSBOT Meet Series -->
     <a href="project6.html">
       <div class="card">
-        <img src="images06/P6_banner.png" />
+        <img src="covers/P6_banner.jpg" alt="" loading="lazy" decoding="async" />
         <div class="card-overlay">
           <div class="card-title">OBSBOT MEET SERIES</div>
         </div>
@@ -685,7 +727,7 @@
     <!-- 7. OBSBOT Talent -->
     <a href="project7.html">
       <div class="card">
-        <img src="images07/P7_banner.png" />
+        <img src="covers/P7_banner.jpg" alt="" loading="lazy" decoding="async" />
         <div class="card-overlay">
           <div class="card-title">OBSBOT TALENT</div>
         </div>
@@ -695,7 +737,7 @@
     <!-- 8. Triumph Stag 1970 -->
     <a href="project8.html">
       <div class="card">
-        <img src="images08_car/P8_banner.png" />
+        <img src="covers/P8_banner.jpg" alt="" loading="lazy" decoding="async" />
         <div class="card-overlay">
           <div class="card-title">TRIUMPH STAG 1970</div>
         </div>
@@ -707,20 +749,26 @@
 </div><!-- /portfolio-site -->
 
 <script>
-/* Toggle contact drawer */
-function toggleDrawer() {
-  const drawer = document.getElementById("contact-drawer");
-  drawer.classList.toggle("active");
+const panel = document.getElementById("contact-drawer");
+const contact = document.querySelector(".contact-btn");
+const closeContact = panel.querySelector(".close-contact");
+function setContact(open) {
+  panel.inert = !open;
+  panel.classList.toggle("active", open);
+  contact.setAttribute("aria-expanded", String(open));
+  if (open) closeContact.focus();
+  else if (panel.contains(document.activeElement)) contact.focus();
 }
-
-/* Close drawer when clicking outside */
-document.addEventListener("click", function(e) {
-  const drawer = document.getElementById("contact-drawer");
-  const btn = document.querySelector(".contact-btn");
-
-  if (!drawer.contains(e.target) && !btn.contains(e.target)) {
-    drawer.classList.remove("active");
-  }
+contact.onclick = () => setContact(panel.inert);
+closeContact.onclick = () => { setContact(false); contact.focus(); };
+document.addEventListener("click", e => {
+  if (!panel.inert && !panel.contains(e.target) && !contact.contains(e.target)) setContact(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !panel.inert) { setContact(false); contact.focus(); }
+});
+panel.addEventListener("focusout", e => {
+  if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== contact) setContact(false);
 });
 
 /* LANGUAGE SWITCH */
@@ -742,6 +790,10 @@ const textZH = `
 `;
 
 function setLang(lang) {
+  heroText.lang = lang === "zh" ? "zh-CN" : "en";
+  btnEN.setAttribute("aria-pressed", String(lang === "en"));
+  btnZH.setAttribute("aria-pressed", String(lang === "zh"));
+  try { localStorage.setItem("ivan:language", lang); } catch {}
   if (lang === "en") {
     heroText.innerHTML = textEN;
     btnEN.classList.add("lang-active");
@@ -753,7 +805,9 @@ function setLang(lang) {
   }
 }
 
-setLang("en");
+let preferred = "en";
+try { if (localStorage.getItem("ivan:language") === "zh") preferred = "zh"; } catch {}
+setLang(preferred);
 </script>
 
 </body>

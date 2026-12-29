@@ -1,0 +1,20 @@
+html:has(#lightbox[open]) { overflow: hidden; }
+dialog#lightbox {
+  box-sizing: border-box; margin: 0; padding: 0; border: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  opacity: 1; pointer-events: auto; background: rgba(0,0,0,.94);
+}
+dialog#lightbox:not([open]) { display: none; }
+dialog#lightbox[open] { display: flex; align-items: center; justify-content: center; }
+dialog#lightbox img { width: auto; height: auto; max-width: 96%; max-height: 90%; object-fit: contain; }
+#lightbox button {
+  border: 0; background: rgba(0,0,0,.48); color: white;
+  position: absolute; width: 44px; height: 44px; border-radius: 50%;
+  cursor: pointer; font-size: 24px; padding: 0;
+}
+#lightbox .close { right: 12px; top: max(12px, env(safe-area-inset-top)); font-size: 30px; }
+#lightbox .left { left: 12px; }
+#lightbox .right { right: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .fade, .fade.visible { transition: none; transform: none; opacity: 1; }
+}

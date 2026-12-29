@@ -122,6 +122,8 @@ body{
 .lightbox-arrow.right{right:30px;}
 </style>
 
+<link rel="stylesheet" href="gallery.css">
+<noscript><style>.fade {opacity:1;transform:none}</style></noscript>
 </head>
 
 <body>
@@ -142,7 +144,7 @@ body{
 
 <div class="images-wrapper">
 
-  <img class="fade" src="images09/P9_1.png" />
+  <img alt="TORRAS COOLiFY – 1" style="aspect-ratio:auto 1749/888" decoding="async" class="fade" src="images09/P9_1.png" />
 
   <video class="project-video fade" autoplay loop muted playsinline controls>
     <source src="images09/P9_2.mp4" type="video/mp4">
@@ -151,8 +153,8 @@ body{
   <!-- ⭐ 并排两张 -->
 
   <div class="row-two fade">
-    <img src="images09/P9_4.jpg" />
-    <img src="images09/P9_0.png" />
+    <img alt="TORRAS COOLiFY – 2" style="aspect-ratio:auto 1802/1802" decoding="async" loading="lazy" src="images09/P9_4.jpg" />
+    <img alt="TORRAS COOLiFY – 3" style="aspect-ratio:auto 937/938" decoding="async" loading="lazy" src="images09/P9_0.png" />
   </div>
 
 </div>
@@ -163,43 +165,12 @@ body{
 
 <!-- Lightbox -->
 
-<div id="lightbox">
-  <span class="lightbox-arrow left">&#10094;</span>
-  <img src="">
-  <span class="lightbox-arrow right">&#10095;</span>
-</div>
-
-<script>
-const fades=document.querySelectorAll('.fade');
-const obs=new IntersectionObserver(es=>{
-  es.forEach(e=>{
-    if(e.isIntersecting)e.target.classList.add('visible');
-  });
-},{threshold:.15});
-fades.forEach(f=>obs.observe(f));
-
-const imgs=[...document.querySelectorAll('.images-wrapper img')];
-const lb=document.getElementById('lightbox');
-const lbImg=lb.querySelector('img');
-let idx=0;
-
-imgs.forEach((img,i)=>img.onclick=()=>{
-  idx=i;lb.classList.add('active');lbImg.src=img.src;
-});
-
-document.querySelector('.lightbox-arrow.left').onclick=()=>{
-  idx=(idx-1+imgs.length)%imgs.length;
-  lbImg.src=imgs[idx].src;
-};
-document.querySelector('.lightbox-arrow.right').onclick=()=>{
-  idx=(idx+1)%imgs.length;
-  lbImg.src=imgs[idx].src;
-};
-
-lb.onclick=e=>{
-  if(e.target===lb)lb.classList.remove('active');
-};
-</script>
-
+<dialog id="lightbox">
+  <button class="close" aria-label="Close image">×</button>
+  <button class="lightbox-arrow left" aria-label="Previous image">❮</button>
+  <img alt="">
+  <button class="lightbox-arrow right" aria-label="Next image">❯</button>
+</dialog>
+<script src="gallery.js"></script>
 </body>
 </html>
